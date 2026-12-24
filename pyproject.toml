@@ -43,7 +43,7 @@ nxontology_data = "nxontology_data.commands:cli"
 [dependency-groups]
 dev = [
     "pre-commit>=3.0.4,<4",
-    "pytest>=7.2.0,<8",
+    "pytest>=9.2",
 ]
 
 [tool.uv.build-backend]
@@ -60,6 +60,18 @@ torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
+
+[tool.pytest]
+strict = true
+testpaths = ["nxontology_data"]
+python_files = ["*_test.py"]
+filterwarnings = [
+    "error",
+    # the locked bioregistry uses methods deprecated by pydantic 2
+    "ignore:The `(parse_obj|dict)` method is deprecated::bioregistry",
+    # nxontology 0.5 reads node-link JSON with the networkx default key, still "links" in networkx 3.4
+    "ignore:\\s*The default value will be changed to `edges=\"edges\" in NetworkX 3.6:FutureWarning",
+]
 
 [tool.ruff]
 target-version = "py310"

@@ -1,7 +1,15 @@
+import json
+from pathlib import Path
+
 import pytest
 import rdflib
+from nxontology import NXOntology
 
-from nxontology_data.utils import get_output_dir, sparql_results_to_df
+from nxontology_data.utils import (
+    get_output_dir,
+    sparql_results_to_df,
+    write_ontology,
+)
 
 
 def test_get_output_dir() -> None:
@@ -9,6 +17,26 @@ def test_get_output_dir() -> None:
     root = output_dir.parent
     # file that should only exist in root directory
     assert root.joinpath("pyproject.toml").exists()
+
+
+def test_write_ontology(tmp_path: Path) -> None:
+    """Published JSON files must keep the same keys, since consumers parse them directly."""
+    nxo: NXOntology[str] = NXOntology()
+    nxo.graph.graph["name"] = "test"
+    nxo.add_node("parent", label="Parent")
+    nxo.add_node("child")
+    nxo.add_edge("parent", "child")
+    path = write_ontology(nxo, tmp_path)
+    assert path.name == "test.json"
+    data = json.loads(path.read_text())
+    # the graph attributes also include the nxontology version and creation time
+    assert data.pop("graph")["name"] == "test"
+    assert data == {
+        "directed": True,
+        "multigraph": False,
+        "nodes": [{"label": "Parent", "id": "parent"}, {"id": "child"}],
+        "links": [{"source": "parent", "target": "child"}],
+    }
 
 
 @pytest.fixture
