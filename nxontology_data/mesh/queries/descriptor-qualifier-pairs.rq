@@ -20,11 +20,11 @@ WHERE {
   OPTIONAL {
     ?pair_uri meshv:useInstead ?use_instead_uri.
     ?use_instead_uri rdfs:label ?use_instead_label.
-    ?use_instead_uri rdf:type ?use_instead_class.
+    ?use_instead_uri rdf:type ?use_instead_class_uri.
   }
   BIND( ?type_uri = meshv:AllowedDescriptorQualifierPair AS ?pair_allowed )
   BIND( STRAFTER(STR(?type_uri), "mesh/vocab#") AS ?pair_type )
-  BIND( STRAFTER(STR(?use_instead_class), "mesh/vocab#") AS ?use_instead_class )
+  BIND( STRAFTER(STR(?use_instead_class_uri), "mesh/vocab#") AS ?use_instead_class )
   # Exclude non-English labels (only occurs for a single descriptor)
   # https://github.com/dhimmel/nxontology-data/issues/12
   FILTER (langMatches(lang(?descriptor_label), "EN")) .

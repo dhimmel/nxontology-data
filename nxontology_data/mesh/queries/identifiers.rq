@@ -22,13 +22,13 @@ WHERE {
   # Date in YYYY-MM-DD format when a Descriptor, Qualifer, SupplementaryConceptRecord or Term was first added to MeSH provisionally.
   # This timestamp may be a year behind the dateEstablished.
   # Upon conversion to a new MeSH maintenance system in 1999, a default value of 1999-01-01 was supplied.
-  OPTIONAL {?mesh_uri meshv:dateCreated ?mesh_date_created .}
+  OPTIONAL {?mesh_uri meshv:dateCreated ?mesh_date_created_literal .}
   # dateRevised: A property of Descriptors, Qualifiers, or SupplementaryConceptRecords.
   # Indicates that a revision was made to Descriptor, Qualifier, or SupplementaryConceptRecord data in YYYY-MM-DD format.
-  OPTIONAL {?mesh_uri meshv:dateRevised ?mesh_date_revised .}
+  OPTIONAL {?mesh_uri meshv:dateRevised ?mesh_date_revised_literal .}
   # dateEstablished: A property of Descriptors or Qualifiers. Date in YYYY-MM-DD format when the Descriptor or Qualifier became effective for use;
   # set to YYYY-01-01 where YYYY = year of introduction to MeSH.
-  OPTIONAL {?mesh_uri meshv:dateEstablished ?mesh_date_established .}
+  OPTIONAL {?mesh_uri meshv:dateEstablished ?mesh_date_established_literal .}
   OPTIONAL {?mesh_uri meshv:frequency ?mesh_frequency .}
   # Combine the following properties into ?mesh_description
   # meshv:annotation: A property of Descriptors or Qualifiers.
@@ -46,8 +46,8 @@ WHERE {
   OPTIONAL {?mesh_uri meshv:nlmClassificationNumber ?mesh_nlm_classification .}
   BIND( STRAFTER(STR(?mesh_class_uri), "mesh/vocab#") AS ?mesh_class)
   # date objects confound downstream JSON exports
-  BIND( STR(?mesh_date_created) AS ?mesh_date_created)
-  BIND( STR(?mesh_date_revised) AS ?mesh_date_revised)
-  BIND( STR(?mesh_date_established) AS ?mesh_date_established)
+  BIND( STR(?mesh_date_created_literal) AS ?mesh_date_created)
+  BIND( STR(?mesh_date_revised_literal) AS ?mesh_date_revised)
+  BIND( STR(?mesh_date_established_literal) AS ?mesh_date_established)
 }
 ORDER BY ?mesh_uri

@@ -99,19 +99,21 @@ class MeshLoader:
         directory: local directory with raw MeSH RDF files.
         """
         logger.info(f"Loading MeSH into rdflib from {directory}")
-        rdf = rdflib.Graph()
+        # Keep the triples on disk, since they need more memory than GitHub's runners have
+        rdf = rdflib.Graph(store="Oxigraph")
+        rdf.open(tempfile.mkdtemp(suffix="_nxontology_data_mesh_store"))
         rdf.namespace_manager.bind("meshv", "http://id.nlm.nih.gov/mesh/vocab#")
         # load MeSH vocabulary (takes ~2 seconds)
         with fsspec.open(f"{directory}/vocabulary_1.0.0.ttl", "rt") as src:
             # https://github.com/HHS/meshrdf/issues/153
-            rdf.parse(source=src, format="n3")
-        # load MeSH triples (takes ~30 minutes)
+            rdf.parse(source=src, format="turtle")
+        # load MeSH triples (takes ~2 minutes)
         logger.info(f"Loading triples from {nt_filename}")
         with fsspec.open(
             f"{directory}/{nt_filename}", mode="rb", compression="infer"
         ) as src:
             # read in binary mode https://github.com/RDFLib/rdflib/issues/1144
-            rdf.parse(source=src, format="nt")
+            rdf.parse(source=src, format="ox-nt", transactional=False)
         # When directory is an HTTPS or FTP URL, we encountered several issues:
         # - Hit error with fsspec/aiohttp: Can not decode content-encoding: gzip
         # https://github.com/fsspec/filesystem_spec/issues/389
