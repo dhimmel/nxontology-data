@@ -9,6 +9,7 @@ from nxontology_ml.utils import ROOT_DIR
 
 from nxontology_data.utils import (
     get_output_dir,
+    normalize_parsed_curie,
     sparql_results_to_df,
     write_ontology,
 )
@@ -121,3 +122,8 @@ def test_nxontology_ml_training_labels_installed() -> None:
     """The EFO export trains on labels that nxontology-ml reads from its install location."""
     path = ROOT_DIR / "data/efo_otar_slim_v3.43.0_rs_classification.tsv"
     assert path.is_file()
+
+
+def test_normalize_parsed_curie_keeps_orphanet_prefix() -> None:
+    """nxontology-ml counts xrefs by the orphanet prefix."""
+    assert normalize_parsed_curie("Orphanet", "289656") == "orphanet:289656"
