@@ -30,4 +30,3 @@ From [Gray et al 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4739092/):
 From Bruford et al 2022:
 
 > HGNC further provides a large set of over 1600 “gene groups”—sets of genes grouped by homology, shared function, complex membership, etc. One gene can belong to many groups, such as the AKAP13 gene which is in 5 groups, including the diverse “Dbl family Rho GEFs”, “Minor histocompatibility antigens” and “MicroRNA protein coding host genes”. Many groups have a dedicated “specialist advisor”, a community expert who provides advice on naming within that family.
-

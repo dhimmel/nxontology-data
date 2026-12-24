@@ -285,7 +285,6 @@ class MeshLoader:
                 )
             except nxontology.exceptions.NodeNotFound:
                 logger.error(f"Edge {edge} not added to nxo")
-                pass
         return nxo, id_df
 
     @classmethod
