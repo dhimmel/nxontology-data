@@ -26,6 +26,7 @@ dependencies = [
     "nxontology>=1",
     "nxontology-ml",
     "openpyxl>=3.1",
+    "oxrdflib>=0.5.0",
     "pandas>=3",
     "papermill>=2.7",
     "rdflib>=7.6",

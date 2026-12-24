@@ -25,11 +25,11 @@ WHERE {
   ?term_uri (meshv:prefLabel|meshv:altLabel) ?term_label.
   ?term_uri ?term_label_predicate ?term_label.
   OPTIONAL {?term_uri meshv:lexicalTag ?term_lexical_tag.}
-  OPTIONAL {?term_uri meshv:dateCreated ?term_date_created.}
+  OPTIONAL {?term_uri meshv:dateCreated ?term_date_created_literal.}
   # python rdflib was slow with multiple BINDs unless placed together at end
   BIND( ?concept_predicate = meshv:preferredConcept AS ?concept_is_preferred)
   BIND( ?term_predicate = meshv:preferredTerm AS ?term_is_preferred)
   BIND( ?term_label_predicate = meshv:prefLabel AS ?term_label_is_preferred)
-  BIND( STR(?term_date_created) AS ?term_date_created)
+  BIND( STR(?term_date_created_literal) AS ?term_date_created)
 }
 ORDER BY ?mesh_id DESC(?concept_is_preferred) ?concept_id DESC(?term_is_preferred) ?term_id DESC(?term_label_is_preferred) ?term_label
