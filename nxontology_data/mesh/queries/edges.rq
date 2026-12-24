@@ -1,5 +1,5 @@
 # Extract parent-child relations (edges) from the MeSH ontology
-# https://github.com/related-sciences/nxontology-data/issues/4
+# https://github.com/dhimmel/nxontology-data/issues/4
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX meshv: <http://id.nlm.nih.gov/mesh/vocab#>
 SELECT
@@ -16,7 +16,7 @@ WHERE {
   #    (not the main parent; lacks an asterisk designation in the Source XML) for the SupplementaryConceptRecord and that is automatically added to the journal citation for which the SupplementaryConceptRecord is indexed.
   # pharmacologicalAction: Relates Descriptors or SupplementaryConceptRecords to Descriptors.
   #    Reference to a Descriptor describing observed biological activity of an exogenously administered chemical represented by a Descriptor or SupplementaryConceptRecord.
-  #    https://github.com/related-sciences/nxontology-data/issues/10
+  #    https://github.com/dhimmel/nxontology-data/issues/10
   ?child_uri meshv:broaderDescriptor|meshv:pharmacologicalAction|meshv:preferredMappedTo|meshv:mappedTo ?parent_qualified_uri.
   # The commented out VALUES clause would be ideal to restrict to the desired predicates,
   # but it is too slow in rdflib.
