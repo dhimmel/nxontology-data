@@ -252,8 +252,11 @@ class EfoProcessor:
         return {k: sorted(v) for k, v in current_to_old.items()}
 
     def get_xref_details(self) -> dict[str, list[dict[Hashable, Any]]]:
-        xrefs = self.get_xrefs_df()[["efo_id", "xref_bioregistry"]].rename(
-            columns={"xref_bioregistry": "xref_id"}
+        # Different spellings of an xref can normalize to the same ID
+        xrefs = (
+            self.get_xrefs_df()[["efo_id", "xref_bioregistry"]]
+            .rename(columns={"xref_bioregistry": "xref_id"})
+            .drop_duplicates()
         )
 
         xref_sources = (
