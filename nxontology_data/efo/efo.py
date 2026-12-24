@@ -67,9 +67,10 @@ class EfoProcessor:
         Download an EFO release file from GitHub with compression.
         """
         logger.info(f"Downloading {self.owl_url} to {self.owl_path}")
-        with fsspec.open(self.owl_url, mode="rb") as src, fsspec.open(
-            self.owl_path, mode="wb", compression="infer"
-        ) as dst:
+        with (
+            fsspec.open(self.owl_url, mode="rb") as src,
+            fsspec.open(self.owl_path, mode="wb", compression="infer") as dst,
+        ):
             shutil.copyfileobj(src, dst)
         return self.owl_path
 
@@ -158,17 +159,19 @@ class EfoProcessor:
             )
             .dropna()
             .assign(
-                xref_id=lambda df: df["xref_id"]
-                .str.replace("icd10cm-missing-prefix:", "icd10cm:")
-                .str.replace("obo:Orphanet_", "Orphanet:")
-                .str.split(":", expand=True)
-                .apply(
-                    lambda row: normalize_parsed_curie(
-                        xref_prefix=row[0],
-                        xref_accession=row[1],
-                        collapse_orphanet=True,
-                    ),
-                    axis="columns",
+                xref_id=lambda df: (
+                    df["xref_id"]
+                    .str.replace("icd10cm-missing-prefix:", "icd10cm:")
+                    .str.replace("obo:Orphanet_", "Orphanet:")
+                    .str.split(":", expand=True)
+                    .apply(
+                        lambda row: normalize_parsed_curie(
+                            xref_prefix=row[0],
+                            xref_accession=row[1],
+                            collapse_orphanet=True,
+                        ),
+                        axis="columns",
+                    )
                 )
             )
         )
@@ -261,15 +264,17 @@ class EfoProcessor:
         xref_sources = (
             self.get_xref_sources_df()
             .assign(
-                xref_id=lambda df: df["xref"]
-                .str.split(":", expand=True)
-                .apply(
-                    lambda row: normalize_parsed_curie(
-                        xref_prefix=row[0],
-                        xref_accession=row[1],
-                        collapse_orphanet=True,
-                    ),
-                    axis="columns",
+                xref_id=lambda df: (
+                    df["xref"]
+                    .str.split(":", expand=True)
+                    .apply(
+                        lambda row: normalize_parsed_curie(
+                            xref_prefix=row[0],
+                            xref_accession=row[1],
+                            collapse_orphanet=True,
+                        ),
+                        axis="columns",
+                    )
                 )
             )
             .groupby(["efo_id", "xref_id"])["axiom_source"]
