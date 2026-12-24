@@ -200,20 +200,22 @@ class HgncGeneGroupNxoLoader:
 
     @staticmethod
     def _get_aliases(tables: dict[str, pd.DataFrame]) -> dict[int, list[str]]:
-        return (
+        aliases: dict[int, list[str]] = (
             tables["family_alias"]
             .sort_values(["family_id", "id"])
             .groupby("family_id")
             .apply(lambda df: df["alias"].tolist())
             .to_dict()
         )
+        return aliases
 
     @staticmethod
     def _get_gene_assignments(tables: dict[str, pd.DataFrame]) -> dict[int, list[str]]:
-        return (
+        assignments: dict[int, list[str]] = (
             tables["gene_has_family"]
             .sort_values(["family_id", "hgnc_id"])
             .groupby("family_id")
             .apply(lambda df: [f"HGNC:{x}" for x in df["hgnc_id"]])
             .to_dict()
         )
+        return assignments

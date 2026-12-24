@@ -45,10 +45,11 @@ def rdflib_foaf_graph() -> rdflib.Graph:
     FOAF (Friend of a Friend) testing graph from rdflib.
     """
     graph = rdflib.Graph()
-    return graph.parse(
+    graph.parse(
         source="https://github.com/RDFLib/rdflib/raw/56dc4207ce6e7b11ed7b45fb4fd4020ba548e718/examples/foaf.n3",
         format="n3",
     )
+    return graph
 
 
 _foaf_sparql = """\
