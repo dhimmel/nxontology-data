@@ -13,7 +13,8 @@ for example [`output/pubchem`](https://github.com/dhimmel/nxontology-data/tree/o
 
 Once you find the ontology you'd like to read,
 you can read in Python
-(after installing any dependencies like `pip install nxontology`):
+(after installing any dependencies like `pip install nxontology "networkx<3.6"`,
+since nxontology 0.5.0 cannot read these files with newer networkx versions):
 
 ```py
 # URL to the exported dataset.
