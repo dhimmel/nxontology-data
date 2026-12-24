@@ -105,8 +105,11 @@ class HgncGeneGroupNxoLoader:
         )
         for node_data in cls._get_nodes(tables):
             nxo.add_node(node_data["id"], **node_data)
-        for edge in tables["hierarchy"].itertuples(index=False):
-            nxo.add_edge(edge.parent_fam_id, edge.child_fam_id)
+        hierarchy = tables["hierarchy"]
+        for parent_id, child_id in zip(
+            hierarchy["parent_fam_id"], hierarchy["child_fam_id"], strict=True
+        ):
+            nxo.add_edge(parent_id, child_id)
         for node in nxo.graph.nodes:
             node_info = nxo.node_info(node)
             genes_closure = set()
@@ -180,13 +183,13 @@ class HgncGeneGroupNxoLoader:
             ]
         ]
         # Use .to_json and not .to_dict to convert NaN to None
-        return json.loads(df.to_json(orient="records"))  # type: ignore [no-any-return]
+        return json.loads(df.to_json(orient="records"))
 
     @staticmethod
     def _get_external_resources(
         tables: dict[str, pd.DataFrame],
     ) -> dict[int, list[dict[str, Any]]]:
-        return (  # type: ignore [no-any-return]
+        return (
             tables["family_has_external_resource"]
             .merge(tables["external_resource"].add_prefix("ext_"))
             .sort_values(["family_id", "ext_id"])
@@ -197,7 +200,7 @@ class HgncGeneGroupNxoLoader:
 
     @staticmethod
     def _get_aliases(tables: dict[str, pd.DataFrame]) -> dict[int, list[str]]:
-        return (  # type: ignore [no-any-return]
+        return (
             tables["family_alias"]
             .sort_values(["family_id", "id"])
             .groupby("family_id")
@@ -206,10 +209,11 @@ class HgncGeneGroupNxoLoader:
         )
 
     @staticmethod
-    def _get_gene_assignments(tables: dict[str, pd.DataFrame]) -> dict[int, list[int]]:
-        return (  # type: ignore [no-any-return]
+    def _get_gene_assignments(tables: dict[str, pd.DataFrame]) -> dict[int, list[str]]:
+        return (
             tables["gene_has_family"]
             .sort_values(["family_id", "hgnc_id"])
             .groupby("family_id")
             .apply(lambda df: [f"HGNC:{x}" for x in df["hgnc_id"]])
+            .to_dict()
         )

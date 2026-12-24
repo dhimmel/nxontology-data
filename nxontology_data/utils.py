@@ -1,3 +1,4 @@
+import functools
 import gzip
 import json
 import logging
@@ -7,10 +8,11 @@ from typing import Any
 
 import bioregistry.resolve
 import pandas as pd
+import rdflib
 from bioregistry.resource_manager import _safe_curie_to_str
 from networkx.readwrite.json_graph import node_link_data
 from nxontology import NXOntology
-from rdflib.plugins.sparql.processor import SPARQLResult
+from rdflib.query import Result
 
 logger = logging.getLogger(__name__)
 
@@ -58,12 +60,27 @@ def write_dataframe(df: pd.DataFrame, path: Path) -> None:
     )
 
 
-def sparql_results_to_df(results: SPARQLResult) -> pd.DataFrame:
+@functools.cache
+def _cached_rdf_query(rdf: rdflib.Graph, query: str) -> Result:
+    return rdf.query(query)
+
+
+def query_rdf(rdf: rdflib.Graph, query: str, cache: bool = False) -> pd.DataFrame:
+    """
+    Run a SPARQL query, returning the results as a new pandas.DataFrame.
+    Enable cache to only execute the query once per graph.
+    """
+    results = _cached_rdf_query(rdf, query) if cache else rdf.query(query)
+    return sparql_results_to_df(results)
+
+
+def sparql_results_to_df(results: Result) -> pd.DataFrame:
     """
     Export results from an rdflib SPARQL query into a `pandas.DataFrame`,
     using Python types. See https://github.com/RDFLib/rdflib/issues/1179
     and https://github.com/RDFLib/sparqlwrapper/issues/205.
     """
+    assert results.vars is not None  # set for SELECT queries
     return pd.DataFrame(
         data=([None if x is None else x.toPython() for x in row] for row in results),
         columns=[str(x) for x in results.vars],
