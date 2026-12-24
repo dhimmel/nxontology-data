@@ -2,7 +2,7 @@ import json
 import logging
 import zipfile
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import pandas as pd
 import requests
@@ -19,7 +19,7 @@ def get_hgnc_output_dir() -> Path:
 
 class HgncGeneGroupDownloader:
     BASE_URL = "https://storage.googleapis.com/public-download-files/hgnc/csv/csv/genefamily_db_tables/"
-    FILENAMES = [
+    FILENAMES: ClassVar[list[str]] = [
         "README.txt",
         "external_resource.csv",
         "family.csv",

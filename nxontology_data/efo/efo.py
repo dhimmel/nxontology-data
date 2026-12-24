@@ -82,8 +82,8 @@ class EfoProcessor:
         """
         with fsspec.open(self.owl_path, "rt", compression="infer") as read_file:
             # <owl:versionIRI rdf:resource="http://www.ebi.ac.uk/efo/releases/v3.52.0/efo.owl"/>
-            for line in read_file:
-                line = line.strip()
+            for raw_line in read_file:
+                line = raw_line.strip()
                 if line.startswith("<owl:versionIRI rdf:resource"):
                     break
             else:
@@ -152,11 +152,7 @@ class EfoProcessor:
         converter = curies.get_bioregistry_converter()
         return (
             self.run_query("mapping_properties", cache=True)
-            .assign(
-                xref_id=lambda df: df["xref_id"].apply(
-                    lambda xref: converter.compress(xref)
-                )
-            )
+            .assign(xref_id=lambda df: df["xref_id"].apply(converter.compress))
             .dropna()
             .assign(
                 xref_id=lambda df: (

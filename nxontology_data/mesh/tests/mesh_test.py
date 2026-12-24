@@ -25,7 +25,7 @@ def test_get_mesh_rdf(rdf: rdflib.Graph) -> None:
 
 
 def test_create_nxo(rdf: rdflib.Graph) -> None:
-    nxo, id_df = MeshLoader.create_nxo(rdf, year_yyyy="2020")
+    nxo, _id_df = MeshLoader.create_nxo(rdf, year_yyyy="2020")
     assert nxo.graph.nodes["C000598941"]["mesh_label"] == "Keratoactinomycosis"
     assert nxo.graph.nodes["C000598941"]["mesh_class"] == "SCR_Disease"
     assert (
@@ -54,7 +54,7 @@ def create_testing_nt(full_nxo: NXOntology[str], full_nt_path: str) -> None:
     nodes = full_nxo.node_info(source_mesh_id).ancestors
     with (
         fsspec.open(full_nt_path, "rt", compression="infer") as rf,
-        open(f"{test_data_dir}/mesh2020-subset.nt", "w") as wf,
+        test_data_dir.joinpath("mesh2020-subset.nt").open("w") as wf,
     ):
         for line in rf:
             for node in nodes:

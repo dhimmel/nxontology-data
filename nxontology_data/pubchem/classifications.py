@@ -1,3 +1,4 @@
+import contextlib
 import json
 import logging
 import re
@@ -96,7 +97,7 @@ class PubchemClassificationApi:
         return int(node.removeprefix("node_"))
 
     @classmethod
-    def create_nxo(cls, hierarchy_id: int) -> NXOntology[int]:  # noqa: C901
+    def create_nxo(cls, hierarchy_id: int) -> NXOntology[int]:
         hierarchy = cls.get_hierarchy(hierarchy_id=hierarchy_id)
         nxo: NXOntology[int] = NXOntology()
         nxo.graph.graph.update(cls.get_metadata(hierarchy))
@@ -111,12 +112,10 @@ class PubchemClassificationApi:
                 if isinstance(description, list):
                     description = description[0]
                 if isinstance(description, dict):
-                    try:
+                    with contextlib.suppress(KeyError, IndexError):
                         # 083_ghs_classification_unece_un_tree has strange descriptions:
                         # {'StringWithMarkup': [{'String': 'The GHS Hazard Statement Code is intended to be used for reference purpose for a hazard statement. It is not a ppart of the hazard statement.'}]}
                         description = description["StringWithMarkup"][0]["String"]
-                    except (KeyError, IndexError):
-                        pass
                 if not isinstance(description, str):
                     description = str(description)
                     logger.warning(

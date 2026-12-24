@@ -10,7 +10,7 @@ jobs:
       uses: actions/checkout@v4
     - name: Setup dependencies
       uses: ./.github/actions/setup
-    - name: Run pre-commit
-      uses: pre-commit/action@v3.0.1
+    - name: Run prek
+      run: uv run --no-sync prek run --all-files --show-diff-on-failure --color=always
     - name: Run tests
       run: uv run --no-sync pytest --color=yes
