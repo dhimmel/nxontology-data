@@ -3,10 +3,6 @@ description: "Abstract common workflow steps for setting up application dependen
 runs:
   using: "composite"
   steps:
-    - name: Install GCC
-      # lsm-db has no wheels, and the self-hosted runner lacks a compiler
-      shell: bash
-      run: sudo apt-get install --yes gcc
     - name: Set up uv
       uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       with:
