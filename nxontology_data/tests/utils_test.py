@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 import rdflib
 from nxontology import NXOntology
+from nxontology_ml.utils import ROOT_DIR
 
 from nxontology_data.utils import (
     get_output_dir,
@@ -114,3 +115,9 @@ def test_sparql_results_to_df(rdflib_foaf_graph: rdflib.Graph) -> None:
     )
     # test value of missing, ensuring it's None
     assert first_row.missing is None
+
+
+def test_nxontology_ml_training_labels_installed() -> None:
+    """The EFO export trains on labels that nxontology-ml reads from its install location."""
+    path = ROOT_DIR / "data/efo_otar_slim_v3.43.0_rs_classification.tsv"
+    assert path.is_file()
