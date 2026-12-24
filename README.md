@@ -2,7 +2,6 @@
 
 [![GitHub Actions CI Build Status](https://img.shields.io/github/actions/workflow/status/related-sciences/nxontology-data/test.yaml?branch=main&label=actions&style=for-the-badge&logo=github&logoColor=white)](https://github.com/related-sciences/nxontology-data/actions)  
 [![Software License](https://img.shields.io/github/license/related-sciences/nxontology-data?style=for-the-badge&logo=Apache&logoColor=white)](https://github.com/related-sciences/nxontology-data/blob/main/LICENSE.md)  
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg?style=for-the-badge&logo=Python&logoColor=white)](https://github.com/psf/black)  
 
 This repository imports public ontologies/taxonomies into Python [NXOntology](https://github.com/related-sciences/nxontology) objects
 and writes the ontologies in the JSON-based [node-link](https://networkx.org/documentation/stable/reference/readwrite/generated/networkx.readwrite.json_graph.node_link_graph.html) data format.
@@ -89,12 +88,12 @@ uv sync
 # Run tests
 uv run pytest
 
-# Set up the git pre-commit hooks.
+# Set up the git hooks.
 # `git commit` will now trigger automatic checks including linting.
-uv run pre-commit install
+uv run prek install
 
-# Run all pre-commit checks (CI will also run this).
-uv run pre-commit run --all
+# Run all hooks (CI will also run this).
+uv run prek run --all-files
 
 # Build the specific source
 uv run nxontology_data hgnc

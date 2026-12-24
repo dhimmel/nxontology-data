@@ -7,6 +7,7 @@ import pathlib
 import re
 import tempfile
 from enum import Enum
+from typing import ClassVar
 from urllib.request import urlretrieve
 
 import bioversions
@@ -190,8 +191,7 @@ class MeshLoader:
         id_df = cls.run_query(rdf, "identifiers")
         id_df["tree_numbers"] = id_df["mesh_id"].map(cls._get_id_to_tree_numbers(rdf))
         # SPARQL includes ORDER BY, but sort again for extra safety
-        id_df = id_df.sort_values("mesh_uri")
-        return id_df
+        return id_df.sort_values("mesh_uri")
 
     @classmethod
     def get_concept_relation_df(cls, rdf: rdflib.Graph) -> pd.DataFrame:
@@ -231,7 +231,7 @@ class MeshLoader:
     def get_descriptor_qualifier_pairs_df(cls, rdf: rdflib.Graph) -> pd.DataFrame:
         return cls.run_query(rdf, "descriptor-qualifier-pairs")
 
-    _node_attrs = [
+    _node_attrs: ClassVar[list[str]] = [
         "mesh_id",
         "mesh_class",
         "mesh_uri",
@@ -373,10 +373,7 @@ class MeshLoader:
         for pattern in exclude:
             if re.match(pattern, tree_number):
                 return False
-        for pattern in include:
-            if re.match(pattern, tree_number):
-                return True
-        return False
+        return any(re.match(pattern, tree_number) for pattern in include)
 
     @classmethod
     def export_mesh_outputs(cls, year_yyyy: str | None = None) -> None:
