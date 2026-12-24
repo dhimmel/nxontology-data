@@ -58,7 +58,7 @@ module-root = ""
 [tool.uv.sources]
 # nxontology-ml trains its model on every run, so this commit and uv.lock
 # together determine the published disease_precision predictions
-nxontology-ml = { git = "https://github.com/dhimmel/nxontology-ml", rev = "8d6e66bf539f1435941ce6cda101b50399dcecf4" }
+nxontology-ml = { git = "https://github.com/dhimmel/nxontology-ml", rev = "942a12a0b77bd70b63dad465c932229e4345f426" }
 # CPU-only builds on Linux
 torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
 
