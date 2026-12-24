@@ -3,6 +3,7 @@ import json
 import logging
 import re
 import shutil
+from collections.abc import Hashable
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,7 @@ from nxontology_ml.model.predict import train_predict as nxontology_ml_train_pre
 from nxontology_data.utils import (
     get_source_output_dir,
     normalize_parsed_curie,
-    sparql_results_to_df,
+    query_rdf,
     write_dataframe,
     write_ontology,
 )
@@ -127,11 +128,7 @@ class EfoProcessor:
         Enable cache to cache results by the query text (not name/path).
         """
         rdf = self.load_rdf()
-        if cache and not hasattr(rdf, "cached_query"):
-            rdf.cached_query = functools.cache(rdf.query)
-        query = self._get_query(name)
-        results = (rdf.cached_query if cache else rdf.query)(query)
-        return sparql_results_to_df(results)
+        return query_rdf(rdf, self._get_query(name), cache=cache)
 
     def get_terms_df(self) -> pd.DataFrame:
         return self.run_query("terms", cache=True)
@@ -156,7 +153,7 @@ class EfoProcessor:
             .dropna()
             .assign(
                 xref_id=lambda df: (
-                    df["xref_id"]
+                    df["xref_id"]  # ty: ignore[no-matching-overload] stubs disallow returning None
                     .str.replace("icd10cm-missing-prefix:", "icd10cm:")
                     .str.replace("obo:Orphanet_", "Orphanet:")
                     .str.split(":", expand=True)
@@ -172,7 +169,7 @@ class EfoProcessor:
             )
         )
 
-    def get_synonyms(self) -> dict[str, dict[str, str]]:
+    def get_synonyms(self) -> dict[str, list[dict[Hashable, Any]]]:
         synonym_scopes = {
             "hasExactSynonym": "exact",
             "hasNarrowSynonym": "narrow",
@@ -188,19 +185,20 @@ class EfoProcessor:
             .sort_values(["efo_id", "name", "scope"])
         )
         return {
-            k: v[["name", "scope"]].to_dict(orient="records")
+            str(k): v[["name", "scope"]].to_dict(orient="records")
             for k, v in df.groupby("efo_id")
         }
 
     def get_subsets(self) -> dict[str, list[str]]:
         df = self.run_query("subsets", cache=True)
         return {
-            k: sorted(set(v["subset_id"].dropna())) for k, v in df.groupby("efo_id")
+            str(k): sorted(set(v["subset_id"].dropna()))
+            for k, v in df.groupby("efo_id")
         }
 
     def get_xrefs_df(self) -> pd.DataFrame:
         xref_df = self.run_query("xrefs", cache=True)
-        xref_df["xref_bioregistry"] = xref_df.apply(
+        xref_df["xref_bioregistry"] = xref_df.apply(  # ty: ignore[no-matching-overload] stubs disallow returning None
             lambda row: normalize_parsed_curie(
                 row.xref_prefix, row.xref_accession, collapse_orphanet=True
             ),
@@ -224,7 +222,7 @@ class EfoProcessor:
         for row in self.get_alt_id_df().itertuples():
             if row.alt_id in current_terms:
                 continue
-            if row.alt_id in row.efo_id:
+            if str(row.alt_id) in str(row.efo_id):
                 continue
             if row.efo_id not in current_terms:
                 continue
@@ -252,7 +250,7 @@ class EfoProcessor:
         )
         return {k: sorted(v) for k, v in current_to_old.items()}
 
-    def get_xref_details(self) -> dict[str, dict[str, str | list[str] | None]]:
+    def get_xref_details(self) -> dict[str, list[dict[Hashable, Any]]]:
         xrefs = self.get_xrefs_df()[["efo_id", "xref_bioregistry"]].rename(
             columns={"xref_bioregistry": "xref_id"}
         )
@@ -261,7 +259,7 @@ class EfoProcessor:
             self.get_xref_sources_df()
             .assign(
                 xref_id=lambda df: (
-                    df["xref"]
+                    df["xref"]  # ty: ignore[no-matching-overload] stubs disallow returning None
                     .str.split(":", expand=True)
                     .apply(
                         lambda row: normalize_parsed_curie(
@@ -313,7 +311,7 @@ class EfoProcessor:
         )
 
         return {
-            k: v[["xref_id", "relation", "sources"]].to_dict(orient="records")
+            str(k): v[["xref_id", "relation", "sources"]].to_dict(orient="records")
             for k, v in xref_details.groupby("efo_id")
         }
 
@@ -353,7 +351,7 @@ class EfoProcessor:
         node_df["subsets"] = node_df.efo_id.map(self.get_subsets())
         node_df["xref_details"] = node_df.efo_id.map(self.get_xref_details())
         # Use .to_json and not .to_dict to convert NaN to None
-        return json.loads(node_df.to_json(orient="records"))  # type: ignore [no-any-return]
+        return json.loads(node_df.to_json(orient="records"))
 
     def create_nxo(self) -> NXOntology[str]:
         nxo: NXOntology[str] = NXOntology()

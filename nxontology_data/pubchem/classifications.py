@@ -72,7 +72,7 @@ class PubchemClassificationApi:
         logger.info(f"Queried for pubchem hierarchy {hierarchy_id} at {response.url}")
         hierarchy = response.json()["Hierarchies"]["Hierarchy"][0]
         cls._check_hierarchy_type(hierarchy)
-        return hierarchy  # type: ignore [no-any-return]
+        return hierarchy
 
     @classmethod
     def get_metadata(cls, hierarchy: dict[str, Any]) -> dict[str, Any]:

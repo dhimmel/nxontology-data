@@ -21,7 +21,7 @@ from rdflib.term import URIRef
 
 from nxontology_data.utils import (
     get_source_output_dir,
-    sparql_results_to_df,
+    query_rdf,
     write_dataframe,
     write_ontology,
 )
@@ -139,11 +139,7 @@ class MeshLoader:
         returning the results as a pandas.DataFrame.
         Enable cache to cache results by the query text (not name/path).
         """
-        if cache and not hasattr(rdf, "cached_query"):
-            rdf.cached_query = functools.cache(rdf.query)
-        query = cls._get_query(name)
-        results = (rdf.cached_query if cache else rdf.query)(query)
-        return sparql_results_to_df(results)
+        return query_rdf(rdf, cls._get_query(name), cache=cache)
 
     @staticmethod
     def _mesh_uri_to_id(uri: URIRef) -> str:
@@ -180,7 +176,7 @@ class MeshLoader:
     def _get_id_to_tree_numbers(cls, rdf: rdflib.Graph) -> dict[str, list[str]]:
         tree_number_df = cls.run_query(rdf, "tree-numbers")
         return {
-            mesh_id: sorted(tns.to_list())
+            str(mesh_id): sorted(tns.to_list())
             for mesh_id, tns in tree_number_df.groupby("mesh_id").tree_number
         }
 
@@ -277,8 +273,8 @@ class MeshLoader:
         for edge in edge_df.itertuples():
             try:
                 nxo.add_edge(
-                    u_of_edge=edge.parent_id,
-                    v_of_edge=edge.child_id,
+                    u_of_edge=str(edge.parent_id),
+                    v_of_edge=str(edge.child_id),
                     relationship_type=edge.relationship_type,
                     parent_qualified_id=edge.parent_qualified_id,
                     parent_qualifier_id=edge.parent_qualifier_id,
@@ -308,7 +304,7 @@ class MeshLoader:
         return NXOntology(graph_desc)
 
     @classmethod
-    def create_vocab_digraph(cls, rdf: rdflib.Graph) -> nx.DiGraph:
+    def create_vocab_digraph(cls, rdf: rdflib.Graph) -> nx.DiGraph[str]:
         subclass_df = cls.run_query(rdf, "vocab-subclasses")
         nx_subclass = nx.DiGraph()
         for row in subclass_df.itertuples():
