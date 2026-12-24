@@ -194,7 +194,7 @@ class HgncGeneGroupNxoLoader:
             .merge(tables["external_resource"].add_prefix("ext_"))
             .sort_values(["family_id", "ext_id"])
             .groupby("family_id")
-            .apply(lambda df: df.drop(columns=["family_id"]).to_dict(orient="records"))
+            .apply(lambda df: df.to_dict(orient="records"))
             .to_dict()
         )
 
@@ -211,7 +211,7 @@ class HgncGeneGroupNxoLoader:
 
     @staticmethod
     def _get_gene_assignments(tables: dict[str, pd.DataFrame]) -> dict[int, list[str]]:
-        assignments: dict[int, list[str]] = (
+        assignments: dict[int, list[str]] = (  # ty: ignore[invalid-assignment] stubs drop the key type
             tables["gene_has_family"]
             .sort_values(["family_id", "hgnc_id"])
             .groupby("family_id")

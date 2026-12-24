@@ -6,15 +6,15 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import bioregistry.resolve
+import bioregistry
 import fsspec
 import networkx as nx
 import pandas as pd
 import rdflib
-from bioregistry.resource_manager import _safe_curie_to_str
 from networkx.readwrite.json_graph import node_link_data, node_link_graph
 from nxontology import NXOntology
-from rdflib.query import Result
+from rdflib.query import Result, ResultRow
+from rdflib.term import BNode, Identifier, Literal, URIRef
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +68,8 @@ def write_dataframe(df: pd.DataFrame, path: Path) -> None:
 
 @functools.cache
 def _cached_rdf_query(rdf: rdflib.Graph, query: str) -> Result:
-    return rdf.query(query)
+    result: Result = rdf.query(query)
+    return result
 
 
 def clear_rdf_query_cache() -> None:
@@ -85,6 +86,13 @@ def query_rdf(rdf: rdflib.Graph, query: str, cache: bool = False) -> pd.DataFram
     return sparql_results_to_df(results)
 
 
+def _to_python(term: Identifier | None) -> Any:
+    if term is None:
+        return None
+    assert isinstance(term, Literal | URIRef | BNode)
+    return term.toPython()
+
+
 def sparql_results_to_df(results: Result) -> pd.DataFrame:
     """
     Export results from an rdflib SPARQL query into a `pandas.DataFrame`,
@@ -92,10 +100,17 @@ def sparql_results_to_df(results: Result) -> pd.DataFrame:
     and https://github.com/RDFLib/sparqlwrapper/issues/205.
     """
     assert results.vars is not None  # set for SELECT queries
-    return pd.DataFrame(
-        data=([None if x is None else x.toPython() for x in row] for row in results),
-        columns=[str(x) for x in results.vars],
-    )
+    rows = []
+    for row in results:
+        assert isinstance(row, ResultRow)
+        rows.append([_to_python(x) for x in row])
+    df = pd.DataFrame()
+    for i, var in enumerate(results.vars):
+        values = [row[i] for row in rows]
+        # keep missing text as None, instead of the NaN that pandas 3 string columns use
+        dtype = object if any(isinstance(x, str) for x in values) else None
+        df[str(var)] = pd.Series(values, dtype=dtype)
+    return df
 
 
 def normalize_parsed_curie(
@@ -106,14 +121,14 @@ def normalize_parsed_curie(
     Return a string using preferred prefix capitalization.
     https://github.com/biopragmatics/bioregistry/issues/790
     """
-    prefix, accession = bioregistry.resolve.normalize_parsed_curie(
+    prefix, accession = bioregistry.normalize_parsed_curie(
         xref_prefix, xref_accession, use_preferred=True
     )
-    if prefix is None:
+    if prefix is None or accession is None:
         return None
     if collapse_orphanet and prefix.lower() == "orphanet.ordo":
         # In EFO, all orphanet.ordo terms existed in orphanet.
         # The consistency of using a single prefix will help with mapping.
         # https://github.com/biopragmatics/bioregistry/issues/187#issuecomment-1706308305
         prefix = "Orphanet"
-    return _safe_curie_to_str(prefix, accession)
+    return f"{prefix}:{accession}"
