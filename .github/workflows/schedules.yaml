@@ -7,42 +7,44 @@ on:
       schedule_date:
         description: 'Date like YYYY-MM-DD, which is used as the schedule date to determine which NXOntologies to create.'
         required: true
+permissions: {}
 jobs:
   schedule_create:
     permissions:
-      actions: write
+      actions: write # to dispatch create.yaml
     runs-on: ubuntu-latest
     steps:
     - name: Set date
       id: params
       shell: bash
+      env:
+        SCHEDULE_DATE: ${{ inputs.schedule_date }}
       run: |
-        SCHEDULE_DATE=${{ inputs.schedule_date }}
         TODAY=$(date --utc --iso)
         SCHEDULE_DATE=${SCHEDULE_DATE:-$TODAY}
         echo "Setting parameter schedule_date=$SCHEDULE_DATE"
-        echo "schedule_date=$SCHEDULE_DATE" >> $GITHUB_OUTPUT
+        echo "schedule_date=$SCHEDULE_DATE" >> "$GITHUB_OUTPUT"
     - name: Create efo
       if: endsWith(steps.params.outputs.schedule_date, '-01')
-      uses: benc-uk/workflow-dispatch@v1
+      uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # v1.3.3
       with:
         workflow: create.yaml
         inputs: '{ "source": "efo", "overwrite": true }'
     - name: Create hgnc
       if: endsWith(steps.params.outputs.schedule_date, '-01')
-      uses: benc-uk/workflow-dispatch@v1
+      uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # v1.3.3
       with:
         workflow: create.yaml
         inputs: '{ "source": "hgnc", "overwrite": true }'
     - name: Create mesh
       if: endsWith(steps.params.outputs.schedule_date, '-01-01')
-      uses: benc-uk/workflow-dispatch@v1
+      uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # v1.3.3
       with:
         workflow: create.yaml
         inputs: '{ "source": "mesh", "overwrite": true }'
     - name: Create pubchem
       if: endsWith(steps.params.outputs.schedule_date, '-01-01')
-      uses: benc-uk/workflow-dispatch@v1
+      uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # v1.3.3
       with:
         workflow: create.yaml
         inputs: '{ "source": "pubchem", "overwrite": true }'

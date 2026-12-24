@@ -16,8 +16,7 @@ on:
         type: boolean
         description: 'Overwrite output on an existing branch.'
         default: false
-permissions:
-  contents: write
+permissions: {}
 jobs:
   create-runner:
     runs-on: ubuntu-latest
@@ -25,7 +24,7 @@ jobs:
       label: ${{ steps.create-runner.outputs.label }}
     steps:
       - id: create-runner
-        uses: related-sciences/gce-github-runner@main
+        uses: related-sciences/gce-github-runner@ef1c8c958301f8e3f6ae247151b6e5fc3501f1d1 # main
         with:
           token: ${{ secrets.GH_SA_TOKEN }}
           project_id: ${{ secrets.GCP_PROJECT_ID }}
@@ -40,40 +39,48 @@ jobs:
   export:
     needs: create-runner
     runs-on: ${{ needs.create-runner.outputs.label }}
+    permissions:
+      contents: write # to push to the output branch
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Setup dependencies
-      uses: ./.github/actions/setup
+      uses: ./.github/actions/setup # zizmor: ignore[self-repository] unsupported by actionlint
     - name: Set parameters
       id: params
       shell: bash
+      env:
+        SOURCE: ${{ inputs.source }}
+        OVERWRITE: ${{ inputs.overwrite }}
       run: |
         CURRENT_DATE=$(date --utc --iso)
         echo "Setting parameter current_date=$CURRENT_DATE"
-        echo "current_date=$CURRENT_DATE" >> $GITHUB_OUTPUT
-        OUTPUT_PATH="output/${{ github.event.inputs.source }}"
+        echo "current_date=$CURRENT_DATE" >> "$GITHUB_OUTPUT"
+        OUTPUT_PATH="output/$SOURCE"
         echo "Setting parameter output_path=$OUTPUT_PATH"
-        echo "output_path=$OUTPUT_PATH" >> $GITHUB_OUTPUT
+        echo "output_path=$OUTPUT_PATH" >> "$GITHUB_OUTPUT"
         OUTPUT_EXISTS="true"
-        git ls-remote --exit-code origin $OUTPUT_PATH || OUTPUT_EXISTS="false"
+        git ls-remote --exit-code origin "$OUTPUT_PATH" || OUTPUT_EXISTS="false"
         echo "$OUTPUT_PATH branch exists on origin: $OUTPUT_EXISTS"
-        echo "output_exists=$OUTPUT_EXISTS" >> $GITHUB_OUTPUT
-        OVERWRITE=${{ github.event.inputs.overwrite || 'false' }}
+        echo "output_exists=$OUTPUT_EXISTS" >> "$GITHUB_OUTPUT"
         echo "Setting parameter overwrite=$OVERWRITE"
-        echo "overwrite=$OVERWRITE" >> $GITHUB_OUTPUT
+        echo "overwrite=$OVERWRITE" >> "$GITHUB_OUTPUT"
         EXPORT="false"
-        if [[ $OUTPUT_EXISTS = "false" || $OVERWRITE = "true" ]]; then
+        if [[ "$OUTPUT_EXISTS" = "false" || "$OVERWRITE" = "true" ]]; then
           EXPORT="true"
         fi
         echo "Setting parameter export=$EXPORT"
-        echo "export=$EXPORT" >> $GITHUB_OUTPUT
+        echo "export=$EXPORT" >> "$GITHUB_OUTPUT"
     - name: Create output
       id: extract
       if: steps.params.outputs.export == 'true'
-      run: uv run --no-sync nxontology_data ${{ github.event.inputs.source }}
+      env:
+        SOURCE: ${{ inputs.source }}
+      run: uv run --no-sync nxontology_data "$SOURCE"
     - name: Deploy
-      uses: JamesIves/github-pages-deploy-action@v4
+      uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
       if: steps.params.outputs.export == 'true'
       with:
         folder: ./${{ steps.params.outputs.output_path }}
