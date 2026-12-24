@@ -1926,7 +1926,7 @@ requires-dist = [
     { name = "notebook", specifier = ">=7.5" },
     { name = "numpy", specifier = ">=2.4" },
     { name = "nxontology", specifier = ">=1" },
-    { name = "nxontology-ml", git = "https://github.com/dhimmel/nxontology-ml?rev=97c34f13410bb6c754b7ebfe69a3d65ac2ea86aa" },
+    { name = "nxontology-ml", git = "https://github.com/dhimmel/nxontology-ml?rev=8d6e66bf539f1435941ce6cda101b50399dcecf4" },
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "pandas", specifier = ">=3" },
     { name = "papermill", specifier = ">=2.7" },
@@ -1949,7 +1949,7 @@ dev = [
 [[package]]
 name = "nxontology-ml"
 version = "0.0.0"
-source = { git = "https://github.com/dhimmel/nxontology-ml?rev=97c34f13410bb6c754b7ebfe69a3d65ac2ea86aa#97c34f13410bb6c754b7ebfe69a3d65ac2ea86aa" }
+source = { git = "https://github.com/dhimmel/nxontology-ml?rev=8d6e66bf539f1435941ce6cda101b50399dcecf4#8d6e66bf539f1435941ce6cda101b50399dcecf4" }
 dependencies = [
     { name = "catboost" },
     { name = "fire" },
