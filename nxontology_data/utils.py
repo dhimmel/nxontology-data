@@ -71,6 +71,11 @@ def _cached_rdf_query(rdf: rdflib.Graph, query: str) -> Result:
     return rdf.query(query)
 
 
+def clear_rdf_query_cache() -> None:
+    """Release cached query results and the graphs they belong to."""
+    _cached_rdf_query.cache_clear()
+
+
 def query_rdf(rdf: rdflib.Graph, query: str, cache: bool = False) -> pd.DataFrame:
     """
     Run a SPARQL query, returning the results as a new pandas.DataFrame.

@@ -17,6 +17,7 @@ from nxontology import NXOntology
 from nxontology_ml.model.predict import train_predict as nxontology_ml_train_predict
 
 from nxontology_data.utils import (
+    clear_rdf_query_cache,
     get_source_output_dir,
     normalize_parsed_curie,
     query_rdf,
@@ -447,3 +448,6 @@ def process_efo(
 def process_efo_all(version: str | None = "current") -> None:
     for name in "efo", "efo_otar_profile":
         process_efo(name=name, version=version)
+        # each parsed graph uses several GB, so do not hold two at once
+        EfoProcessor.load_rdf.cache_clear()
+        clear_rdf_query_cache()
