@@ -1,53 +1,65 @@
 [build-system]
-requires = ["poetry-core>=1.5.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
 
-[tool.poetry]
+[project]
 name = "nxontology_data"
 version = "0.0.0"
 description = "Pipelines to import ontologies into NXOntology objects."
-authors = ["Related Sciences Data Team"]
+maintainers = [{name = "Daniel Himmelstein", email = "daniel.himmelstein@gmail.com"}]
+authors = [{name = "Related Sciences Data Team"}]
 readme = "README.md"
-repository = "https://github.com/related-sciences/nxontology-data"
 license = "Apache-2.0"
+license-files = ["LICENSE.md"]
+# nxontology-ml depends on catboost 1.2.0, which has no wheels past Python 3.11
+requires-python = "==3.10.*"
+dependencies = [
+    "bioregistry>=0.10,<0.11",
+    "bioversions>=0.5,<0.6",
+    "fire>=0.5,<0.6",
+    "fsspec>=2022.3.0,<2023",
+    "jupyter>=1.0,<2",
+    "nbconvert>=6.2,<7",
+    "notebook>=6.4,<7",
+    "numpy>=1.22,<2",
+    "nxontology>=0.5,<0.6",
+    "nxontology-ml",
+    "openpyxl>=3.0,<4",
+    "pandas>=2.0,<3",
+    "papermill>=2.3,<3",
+    "rdflib>=6.2,<7",
+    "requests>=2.26,<3",
+    "torch>=2.0.1,<3",
+]
 
-[tool.poetry.scripts]
+[project.urls]
+Homepage = "https://github.com/dhimmel/nxontology-data"
+Source = "https://github.com/dhimmel/nxontology-data"
+Tracker = "https://github.com/dhimmel/nxontology-data/issues"
+
+[project.scripts]
 nxontology_data = "nxontology_data.commands:cli"
 
-# https://python-poetry.org/docs/versions/
-[tool.poetry.dependencies]
-python = "^3.10"
-bioregistry = "^0.10"
-bioversions = "^0.5"
-fire = "^0.5"
-jupyter = "^1.0"
-nbconvert = "^6.2"
-notebook = "^6.4"
-nxontology = "^0.5"
-openpyxl = "^3.0"
-pandas = "^2.0"
-papermill = "^2.3"
-requests = "^2.26"
-rdflib = "^6.2"
-fsspec = "^2022.3.0"
-numpy = "^1.22"
-torch = [
-    { version = "^2.0.1", markers = "sys_platform != 'linux'" },
-    # Use different src for linux, see: https://pytorch.org/get-started/locally/
-    { version = "^2.0.1", markers = "sys_platform == 'linux'", source = "pytorch-cpu-src" },
+[dependency-groups]
+dev = [
+    "pre-commit>=3.0.4,<4",
+    "pytest>=7.2.0,<8",
 ]
-nxontology-ml = {git = "https://github.com/related-sciences/nxontology-ml", rev = "1b5923314f880818485aacecbc0b544679a9f0eb"}
 
-[[tool.poetry.source]]
-# pytorch is used by nxontology-ml. Without this, we were getting the error:
-# Repository "pytorch-cpu-src" does not exist.
-name = "pytorch-cpu-src"
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.uv.sources]
+# nxontology-ml trains its model on every run, so this commit and uv.lock
+# together determine the published disease_precision predictions
+nxontology-ml = { git = "https://github.com/dhimmel/nxontology-ml", rev = "1b5923314f880818485aacecbc0b544679a9f0eb" }
+# CPU-only builds on Linux
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
-priority = "explicit"
-
-[tool.poetry.group.dev.dependencies]
-pre-commit = "^3.0.4"
-pytest = "^7.2.0"
+explicit = true
 
 [tool.ruff]
 target-version = "py310"
