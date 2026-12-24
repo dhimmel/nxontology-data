@@ -4,15 +4,11 @@ runs:
   using: "composite"
   steps:
     - name: Install GCC
-      # Installing lsm-db failed with `command 'gcc' failed: No such file or directory`
+      # lsm-db has no wheels, and the self-hosted runner lacks a compiler
       shell: bash
       run: sudo apt-get install --yes gcc
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.10'
-    - name: Install Poetry
-      uses: snok/install-poetry@v1
+    - name: Set up uv
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
     - name: Install dependencies
       shell: bash
-      run: poetry install --ansi --no-interaction
+      run: uv sync --locked

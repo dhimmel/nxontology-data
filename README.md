@@ -83,25 +83,27 @@ Output data is on the [`output/pubchem`](https://github.com/related-sciences/nxo
 ## Development
 
 ```shell
-# Install the environment
-poetry install --no-root
-
-# Update the lock file
-poetry update
+# Install the locked environment, which needs a C compiler to build lsm-db
+uv sync
 
 # Run tests
-pytest
+uv run pytest
 
 # Set up the git pre-commit hooks.
 # `git commit` will now trigger automatic checks including linting.
-pre-commit install
+uv run pre-commit install
 
 # Run all pre-commit checks (CI will also run this).
-pre-commit run --all
+uv run pre-commit run --all
 
 # Build the specific source
-poetry run nxontology_data hgnc
+uv run nxontology_data hgnc
 ```
+
+Take care when updating `uv.lock`.
+Creating EFO trains the [nxontology-ml](https://github.com/dhimmel/nxontology-ml) disease precision model from scratch,
+so new versions of packages like catboost, scikit-learn, numpy, and torch could change the published `disease_precision` values.
+To update a single unrelated package, run `uv lock --upgrade-package <name>`.
 
 ## License
 

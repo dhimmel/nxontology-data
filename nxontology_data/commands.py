@@ -20,7 +20,7 @@ def write_test_output() -> None:
 
 def cli() -> None:
     """
-    Run like `poetry run nxontology_data`
+    Run like `uv run nxontology_data`
     """
     logging.basicConfig()
     logging.getLogger().setLevel(logging.INFO)
