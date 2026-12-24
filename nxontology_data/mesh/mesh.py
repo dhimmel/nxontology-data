@@ -6,7 +6,7 @@ import logging
 import pathlib
 import re
 import tempfile
-from enum import Enum
+from enum import StrEnum
 from typing import ClassVar
 from urllib.request import urlretrieve
 
@@ -38,10 +38,9 @@ References:
 mesh_id_pattern: str = r"^[CD][0-9]{6}([0-9]{3}|)$"
 
 
-class MeshNodeClassEnum(str, Enum):
+class MeshNodeClassEnum(StrEnum):
     """MeSH classes for which to create ontology nodes."""
 
-    # TODO: replace with StrEnum in Python 3.11
     check_tag = "CheckTag"
     """2 disconnected terms: male and female"""
     descriptor_geographical = "GeographicalDescriptor"
@@ -56,7 +55,7 @@ class MeshNodeClassEnum(str, Enum):
     scr_protocol = "SCR_Protocol"
 
 
-class MeshLexicalTagEnum(str, Enum):
+class MeshLexicalTagEnum(StrEnum):
     """
     A property of Terms. A 3-letter value that indicates the lexical category.
     Note that in the XML, a Permuted Term will always have the same Lexical Tag value as the term from which it is generated.

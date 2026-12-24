@@ -11,25 +11,26 @@ authors = [{name = "Related Sciences Data Team"}]
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE.md"]
-# nxontology-ml depends on catboost 1.2.0, which has no wheels past Python 3.11
-requires-python = "==3.10.*"
+requires-python = "==3.14.*"
 dependencies = [
-    "bioregistry>=0.10,<0.11",
-    "bioversions>=0.5,<0.6",
-    "fire>=0.5,<0.6",
-    "fsspec>=2022.3.0,<2023",
-    "jupyter>=1.0,<2",
-    "nbconvert>=6.2,<7",
-    "notebook>=6.4,<7",
-    "numpy>=1.22,<2",
-    "nxontology>=0.5,<0.6",
+    "bioregistry>=0.16",
+    "bioversions>=0.12",
+    "curies>=0.10",
+    "fire>=0.7",
+    "fsspec>=2026.9",
+    "jupyter>=1.1",
+    "nbconvert>=7.17",
+    "networkx>=3.6",
+    "notebook>=7.5",
+    "numpy>=2.4",
+    "nxontology>=1",
     "nxontology-ml",
-    "openpyxl>=3.0,<4",
-    "pandas>=2.0,<3",
-    "papermill>=2.3,<3",
-    "rdflib>=6.2,<7",
-    "requests>=2.26,<3",
-    "torch>=2.0.1,<3",
+    "openpyxl>=3.1",
+    "pandas>=3",
+    "papermill>=2.7",
+    "rdflib>=7.6",
+    "requests>=2.32",
+    "torch>=2.10",
 ]
 
 [project.urls]
@@ -42,7 +43,7 @@ nxontology_data = "nxontology_data.commands:cli"
 
 [dependency-groups]
 dev = [
-    "pandas-stubs>=2.2.3,<2.3",
+    "pandas-stubs>=3",
     "prek>=0.5.12",
     "pytest>=9.2",
     "ty==1.5.0",
@@ -56,7 +57,7 @@ module-root = ""
 [tool.uv.sources]
 # nxontology-ml trains its model on every run, so this commit and uv.lock
 # together determine the published disease_precision predictions
-nxontology-ml = { git = "https://github.com/dhimmel/nxontology-ml", rev = "1b5923314f880818485aacecbc0b544679a9f0eb" }
+nxontology-ml = { git = "https://github.com/dhimmel/nxontology-ml", rev = "97c34f13410bb6c754b7ebfe69a3d65ac2ea86aa" }
 # CPU-only builds on Linux
 torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
 
@@ -71,14 +72,12 @@ testpaths = ["nxontology_data"]
 python_files = ["*_test.py"]
 filterwarnings = [
     "error",
-    # the locked bioregistry uses methods deprecated by pydantic 2
-    "ignore:The `(parse_obj|dict)` method is deprecated::bioregistry",
-    # nxontology 0.5 reads node-link JSON with the networkx default key, still "links" in networkx 3.4
-    "ignore:\\s*The default value will be changed to `edges=\"edges\" in NetworkX 3.6:FutureWarning",
+    # rdflib uses its own deprecated attributes when parsing
+    "ignore:Dataset.(default_context|identifier) is deprecated:DeprecationWarning",
 ]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py314"
 line-length = 88
 
 [tool.ruff.lint]

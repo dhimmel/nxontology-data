@@ -154,7 +154,7 @@ class EfoProcessor:
             .dropna()
             .assign(
                 xref_id=lambda df: (
-                    df["xref_id"]  # ty: ignore[no-matching-overload] stubs disallow returning None
+                    df["xref_id"]
                     .str.replace("icd10cm-missing-prefix:", "icd10cm:")
                     .str.replace("obo:Orphanet_", "Orphanet:")
                     .str.split(":", expand=True)
@@ -199,7 +199,7 @@ class EfoProcessor:
 
     def get_xrefs_df(self) -> pd.DataFrame:
         xref_df = self.run_query("xrefs", cache=True)
-        xref_df["xref_bioregistry"] = xref_df.apply(  # ty: ignore[no-matching-overload] stubs disallow returning None
+        xref_df["xref_bioregistry"] = xref_df.apply(
             lambda row: normalize_parsed_curie(
                 row.xref_prefix, row.xref_accession, collapse_orphanet=True
             ),
@@ -260,7 +260,7 @@ class EfoProcessor:
             self.get_xref_sources_df()
             .assign(
                 xref_id=lambda df: (
-                    df["xref"]  # ty: ignore[no-matching-overload] stubs disallow returning None
+                    df["xref"]
                     .str.split(":", expand=True)
                     .apply(
                         lambda row: normalize_parsed_curie(

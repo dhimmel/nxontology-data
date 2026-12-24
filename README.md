@@ -27,11 +27,13 @@ url = "https://github.com/dhimmel/nxontology-data/raw/71cf538dc5c258ada880d58663
 # which encapsulates the networkx graph.
 # Will also work for the gzip compressed files.
 from nxontology import NXOntology
+
 nxo = NXOntology.read_node_link_json(url)
 
 # To read as a networkx.DiGraph
 import requests
 from networkx.readwrite.json_graph import node_link_graph
+
 digraph = node_link_graph(requests.get(url).json(), edges="links")
 ```
 
