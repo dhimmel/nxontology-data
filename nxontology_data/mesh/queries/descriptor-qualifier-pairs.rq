@@ -1,5 +1,5 @@
 # Extract allowed/disallowed descriptor-qualifier pairs
-# https://github.com/related-sciences/nxontology-data/issues/3
+# https://github.com/dhimmel/nxontology-data/issues/3
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX meshv: <http://id.nlm.nih.gov/mesh/vocab#>
 SELECT
@@ -26,7 +26,7 @@ WHERE {
   BIND( STRAFTER(STR(?type_uri), "mesh/vocab#") AS ?pair_type )
   BIND( STRAFTER(STR(?use_instead_class), "mesh/vocab#") AS ?use_instead_class )
   # Exclude non-English labels (only occurs for a single descriptor)
-  # https://github.com/related-sciences/nxontology-data/issues/12
+  # https://github.com/dhimmel/nxontology-data/issues/12
   FILTER (langMatches(lang(?descriptor_label), "EN")) .
 }
 ORDER BY ?descriptor_id DESC(?pair_allowed) ?qualifier_id

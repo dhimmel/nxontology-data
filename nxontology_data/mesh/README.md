@@ -10,18 +10,18 @@ Key features:
   Data output to `mesh_topical_descriptor_descendants_top_level_map.json.gz`
 
 - Preserve edges from Supplemental Concept Records (SCRs) to Descriptors that go through an `AllowedDescriptorQualifierPair`.
-  See [nxontology-data/issues/4](https://github.com/related-sciences/nxontology-data/issues/4).
+  See [nxontology-data/issues/4](https://github.com/dhimmel/nxontology-data/issues/4).
 
 - Extract all MeSH identifiers across RDF classes including many properties / metadata fields.
   Data output to `mesh_identifiers.json.gz`.
 
 - Extract MeSH synonyms consisting of Concepts & Terms including whether they are preferred.
   Concept relations to the preferred concept are exposed.
-  See [nxontology-data/issues/7](https://github.com/related-sciences/nxontology-data/issues/7).
+  See [nxontology-data/issues/7](https://github.com/dhimmel/nxontology-data/issues/7).
   Data output to `mesh_synonyms.json.gz`.
 
 - Extract a table of all allowed and disallowed descriptor-qualifier pairs.
-  See [nxontology-data/issues/3](https://github.com/related-sciences/nxontology-data/issues/3).
+  See [nxontology-data/issues/3](https://github.com/dhimmel/nxontology-data/issues/3).
   Data output to `mesh_descriptor_qualifier_pairs.json.gz`
 
 Key links:

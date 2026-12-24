@@ -1,6 +1,6 @@
 # Find mesh node (e.g. descriptors & SCRs) - concept - term - term label quadruples.
 # One main application of this table is to identify synonyms for a given MeSH node.
-# https://github.com/related-sciences/nxontology-data/issues/7
+# https://github.com/dhimmel/nxontology-data/issues/7
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX meshv: <http://id.nlm.nih.gov/mesh/vocab#>
 SELECT
@@ -15,7 +15,7 @@ WHERE {
   ?mesh_uri meshv:identifier ?mesh_id.
   ?mesh_uri rdfs:label ?mesh_label.
   # Exclude non-English labels (only occurs for a single descriptor)
-  # https://github.com/related-sciences/nxontology-data/issues/12
+  # https://github.com/dhimmel/nxontology-data/issues/12
   FILTER (langMatches(lang(?mesh_label), "EN")) .
   ?concept_uri meshv:identifier ?concept_id.
   ?concept_uri rdfs:label ?concept_label.
