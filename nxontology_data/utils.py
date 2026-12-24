@@ -7,10 +7,12 @@ from pathlib import Path
 from typing import Any
 
 import bioregistry.resolve
+import fsspec
+import networkx as nx
 import pandas as pd
 import rdflib
 from bioregistry.resource_manager import _safe_curie_to_str
-from networkx.readwrite.json_graph import node_link_data
+from networkx.readwrite.json_graph import node_link_data, node_link_graph
 from nxontology import NXOntology
 from rdflib.query import Result
 
@@ -31,9 +33,8 @@ def get_source_output_dir(source: str) -> Path:
 def write_ontology(
     nxo: NXOntology[Any], output_dir: Path, compression_threshold_mb: float = 10.0
 ) -> Path:
-    # Consumers read edges from the "links" key.
-    # Set it explicitly because networkx 3.6 changed the default to "edges".
-    data = node_link_data(nxo.graph, edges="links")
+    # Set the key explicitly because networkx before 3.6 defaults to "links".
+    data = node_link_data(nxo.graph, edges="edges")
     json_bytes = json.dumps(data, indent=2, ensure_ascii=False).encode()
     json_size_mb = sys.getsizeof(json_bytes) / 1_000_000
     path = output_dir.joinpath(f"{nxo.name}.json")
@@ -46,7 +47,12 @@ def write_ontology(
     path.write_bytes(json_bytes)
     logger.info(f"Wrote ontology to {path}")
     # ensure JSON is valid and check_is_dag
-    nxo.read_node_link_json(path.as_posix())
+    # nxontology 0.5 with networkx before 3.6 cannot read the "edges" key itself
+    with fsspec.open(path.as_posix(), "rt", compression="infer") as read_file:
+        written = json.load(read_file)
+    digraph = node_link_graph(written, directed=True, multigraph=False, edges="edges")
+    assert isinstance(digraph, nx.DiGraph)
+    NXOntology(digraph)
     return path
 
 
