@@ -242,6 +242,18 @@ class MeshLoader:
         "tree_numbers",
     ]
 
+    @staticmethod
+    def _check_node_attrs(node_df: pd.DataFrame) -> None:
+        """
+        Raise an error if an attribute is missing for every node,
+        which happens when a MeSH release renames a property.
+        """
+        # MeSH 2027 removed dateCreated from everything but terms
+        df = node_df.drop(columns="mesh_date_created")
+        empty = df.columns[df.isna().all()].to_list()
+        if empty:
+            raise ValueError(f"MeSH attributes without any values: {empty}")
+
     @classmethod
     def create_nxo(
         cls, rdf: rdflib.Graph, year_yyyy: str
@@ -262,11 +274,8 @@ class MeshLoader:
         id_df = cls.get_identifier_df(rdf)
         # Use .to_json and not .to_dict to convert NaN to None
         _node_classes = [e.value for e in MeshNodeClassEnum]
-        for row in json.loads(
-            id_df[cls._node_attrs]
-            .query("mesh_class in @_node_classes")
-            .to_json(orient="records")
-        ):
+        node_df = id_df[cls._node_attrs].query("mesh_class in @_node_classes")
+        for row in json.loads(node_df.to_json(orient="records")):
             mesh_id = row["mesh_id"]
             nxo.add_node(mesh_id, **row)
         # add edges
@@ -383,6 +392,9 @@ class MeshLoader:
         # Full NXOntology
         logger.info(f"Creating full NXOntology for mesh {year_yyyy}.")
         nxo, id_df = cls.create_nxo(rdf=rdf, year_yyyy=year_yyyy)
+        cls._check_node_attrs(
+            pd.DataFrame([data for _, data in nxo.graph.nodes(data=True)])
+        )
         nxo_path = write_ontology(nxo=nxo, output_dir=output_dir)
         # Topical descriptor NXOntology
         nxo_desc = cls.create_topical_descriptor_nxo(nxo)
