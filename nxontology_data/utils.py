@@ -29,7 +29,9 @@ def get_source_output_dir(source: str) -> Path:
 def write_ontology(
     nxo: NXOntology[Any], output_dir: Path, compression_threshold_mb: float = 10.0
 ) -> Path:
-    data = node_link_data(nxo.graph)
+    # Consumers read edges from the "links" key.
+    # Set it explicitly because networkx 3.6 changed the default to "edges".
+    data = node_link_data(nxo.graph, edges="links")
     json_bytes = json.dumps(data, indent=2, ensure_ascii=False).encode()
     json_size_mb = sys.getsizeof(json_bytes) / 1_000_000
     path = output_dir.joinpath(f"{nxo.name}.json")
