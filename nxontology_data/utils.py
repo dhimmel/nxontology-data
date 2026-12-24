@@ -126,13 +126,9 @@ def normalize_parsed_curie(
     )
     if prefix is None or accession is None:
         return None
-    if prefix == "ORPHA":
-        # Bioregistry renamed orphanet to ORPHA. Keep the original prefix,
-        # which existing outputs and the nxontology-ml features use.
-        prefix = "orphanet"
     if collapse_orphanet and prefix.lower() == "orphanet.ordo":
-        # In EFO, all orphanet.ordo terms existed in orphanet.
+        # In EFO, all orphanet.ordo terms existed in ORPHA (formerly orphanet).
         # The consistency of using a single prefix will help with mapping.
         # https://github.com/biopragmatics/bioregistry/issues/187#issuecomment-1706308305
-        prefix = "Orphanet"
+        prefix = "ORPHA"
     return f"{prefix}:{accession}"

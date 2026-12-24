@@ -124,6 +124,6 @@ def test_nxontology_ml_training_labels_installed() -> None:
     assert path.is_file()
 
 
-def test_normalize_parsed_curie_keeps_orphanet_prefix() -> None:
-    """nxontology-ml counts xrefs by the orphanet prefix."""
-    assert normalize_parsed_curie("Orphanet", "289656") == "orphanet:289656"
+@pytest.mark.parametrize("prefix", ["Orphanet", "ORPHA", "orphanet.ordo"])
+def test_normalize_parsed_curie_orphanet(prefix: str) -> None:
+    assert normalize_parsed_curie(prefix, "289656") == "ORPHA:289656"
