@@ -13,8 +13,7 @@ for example [`output/pubchem`](https://github.com/dhimmel/nxontology-data/tree/o
 
 Once you find the ontology you'd like to read,
 you can read in Python
-(after installing any dependencies like `pip install nxontology "networkx<3.6"`,
-since nxontology 0.5.0 cannot read the files below with newer networkx versions):
+(after installing any dependencies like `pip install "nxontology>=1"`):
 
 ```py
 # URL to the exported dataset.
@@ -52,11 +51,8 @@ digraph
 
 The files above store edges under the `links` key.
 Newer exports use the `edges` key instead, including the `output/*` branches once they are next updated.
-To read those files, use one of the following:
-
-- an nxontology release newer than 0.5.0, or nxontology 0.5.0 with `networkx>=3.6`
-- `edges="edges"` in the call to `node_link_graph`
-- `json_ont$edges` in R
+nxontology 1.0 and later reads both.
+Otherwise, use `edges="edges"` in the call to `node_link_graph` or `json_ont$edges` in R.
 
 Note: There's currently an [open issue](https://github.com/jeroen/jsonlite/issues/414) on reading in `json.gz` files with the R package **jsonlite**. 
 
