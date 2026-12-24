@@ -98,7 +98,7 @@ class EfoProcessor:
             line,
         )
         assert match is not None
-        version = match.group("version")
+        version: str = match.group("version")
         logger.info(f"Extracted version from versionIRI: {version!r}")
         return version
 
