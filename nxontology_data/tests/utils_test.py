@@ -1,3 +1,4 @@
+import gzip
 import json
 from pathlib import Path
 
@@ -35,8 +36,26 @@ def test_write_ontology(tmp_path: Path) -> None:
         "directed": True,
         "multigraph": False,
         "nodes": [{"label": "Parent", "id": "parent"}, {"id": "child"}],
-        "links": [{"source": "parent", "target": "child"}],
+        "edges": [{"source": "parent", "target": "child"}],
     }
+
+
+def test_write_ontology_compressed(tmp_path: Path) -> None:
+    nxo: NXOntology[str] = NXOntology()
+    nxo.graph.graph["name"] = "test"
+    nxo.add_node("parent")
+    path = write_ontology(nxo, tmp_path, compression_threshold_mb=0)
+    assert path.name == "test.json.gz"
+    data = json.loads(gzip.decompress(path.read_bytes()))
+    assert data["nodes"] == [{"id": "parent"}]
+
+
+def test_write_ontology_rejects_cycles(tmp_path: Path) -> None:
+    nxo: NXOntology[str] = NXOntology()
+    nxo.graph.graph["name"] = "test"
+    nxo.graph.add_edges_from([("a", "b"), ("b", "a")])
+    with pytest.raises(ValueError, match="directed acyclic graph"):
+        write_ontology(nxo, tmp_path)
 
 
 @pytest.fixture
