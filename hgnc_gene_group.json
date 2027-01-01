@@ -3,7 +3,7 @@
   "multigraph": false,
   "graph": {
     "nxontology_version": "1.0.0",
-    "nxontology_created": "2026-12-24T20:00:05+00:00",
+    "nxontology_created": "2027-01-01T04:28:16+00:00",
     "name": "hgnc_gene_group",
     "description": "HGNC Gene Group / Family Ontology",
     "data_license_source": "https://www.genenames.org/about/license/",
